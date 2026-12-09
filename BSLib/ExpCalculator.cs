@@ -510,11 +510,11 @@ namespace BSLib
 
                 switch (oldt) {
                     case ExpToken.tkMUL:
-                        R = (R * V);
+                        R *= V;
                         break;
 
                     case ExpToken.tkDIV:
-                        R = (R / V);
+                        R /= V;
                         break;
 
                     case ExpToken.tkMOD:
@@ -544,11 +544,11 @@ namespace BSLib
 
                 switch (oldt) {
                     case ExpToken.tkADD:
-                        R = (R + V);
+                        R += V;
                         break;
 
                     case ExpToken.tkSUB:
-                        R = (R - V);
+                        R -= V;
                         break;
                 }
             }

@@ -25,7 +25,7 @@ namespace BSLib.Extensions
         where T : class, IExtensibleObject<T>
         where X : class, IExtension<T>
     {
-        private T fOwner;
+        private readonly T fOwner;
         private X[] fItems;
         private int fSize;
         private readonly object fSyncRoot;
@@ -83,7 +83,7 @@ namespace BSLib.Extensions
                 if (index < fSize) {
                     Array.Copy(fItems, index + 1, fItems, index, fSize - index);
                 }
-                fItems[fSize] = default(X);
+                fItems[fSize] = default;
 
                 return true;
             }
@@ -130,7 +130,7 @@ namespace BSLib.Extensions
                 }
             }
 
-            return default(E);
+            return default;
         }
 
         public Collection<E> FindAll<E>()

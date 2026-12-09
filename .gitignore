@@ -6,6 +6,7 @@
 
 *.suo
 *.userprefs
+*.user
 *.DotSettings.user
 coverage.xml
 
