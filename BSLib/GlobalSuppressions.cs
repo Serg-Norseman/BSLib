@@ -6,3 +6,6 @@
 using System.Diagnostics.CodeAnalysis;
 
 [assembly: SuppressMessage("Style", "IDE0017:Simplify object initialization")]
+[assembly: SuppressMessage("Style", "IDE0018:Inline variable declaration")]
+[assembly: SuppressMessage("Style", "IDE0180:Use tuple to swap values")]
+[assembly: SuppressMessage("Style", "IDE1006:Naming Styles")]

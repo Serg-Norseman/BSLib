@@ -125,8 +125,8 @@ namespace BSLib.Extensions
         {
             lock (fSyncRoot) {
                 for (int i = 0; i < fSize; i++) {
-                    IExtension<T> item = fItems[i];
-                    if (item is E) return (E)item;
+                    var item = fItems[i];
+                    if (item is E e) return e;
                 }
             }
 
@@ -139,8 +139,8 @@ namespace BSLib.Extensions
 
             lock (fSyncRoot) {
                 for (int i = 0; i < fSize; i++) {
-                    IExtension<T> item = fItems[i];
-                    if (item is E) result.Add((E)item);
+                    var item = fItems[i];
+                    if (item is E e) result.Add(e);
                 }
             }
 
