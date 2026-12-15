@@ -11,8 +11,6 @@ using System.Runtime.CompilerServices;
 [assembly: AssemblyCulture("")]
 [assembly: AssemblyVersion("1.7.0.0")]
 
-#if DEBUG
-[assembly: InternalsVisibleTo("BSLib.Tests")]
 #endif
 
-#endif
+[assembly: InternalsVisibleTo("BSLib.Tests")]

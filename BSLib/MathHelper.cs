@@ -48,8 +48,10 @@ namespace BSLib
 
         public static int Distance(int x1, int y1, int x2, int y2)
         {
-            int dX = x2 - x1;
-            int dY = y2 - y1;
+            // intermediate squaring is done in double to avoid
+            // integer overflow on large coordinates
+            double dX = x2 - x1;
+            double dY = y2 - y1;
             return (int)Math.Round(Math.Sqrt(dX * dX + dY * dY));
         }
 

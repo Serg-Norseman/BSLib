@@ -63,6 +63,11 @@ namespace BSLib
 
             public bool Equals(ZipFileEntry other)
             {
+                // null comparison does not throw
+                if (other == null) {
+                    return false;
+                }
+
                 return (FilenameInZip == other.FilenameInZip) && (FileSize == other.FileSize)
                     && (Crc32 == other.Crc32)/* && (ModifyTime == other.ModifyTime)*/;
             }
@@ -83,8 +88,10 @@ namespace BSLib
         // Static CRC32 Table
         private static readonly uint[] fCrcTable = null;
 
-        // Default filename encoder
-        private Encoding fDefaultEncoding = Encoding.GetEncoding(/*437*/866);
+        // Default filename encoder (on .NET Core / .NET 8 the code page
+        // encodings require CodePagesEncodingProvider registration; fall back
+        // to UTF8 instead of failing the type initialization)
+        private Encoding fDefaultEncoding = GetEncodingSafe(866);
 
         // List of files to store
         private readonly List<ZipFileEntry> fFiles = new List<ZipFileEntry>();
@@ -159,7 +166,19 @@ namespace BSLib
 
         public static ZipStorer Open(string filename, FileAccess access)
         {
-            return Open(filename, access, Encoding.GetEncoding("CP437"));
+            return Open(filename, access, GetEncodingSafe(437));
+        }
+
+        // safe code page resolution, see the fDefaultEncoding field
+        private static Encoding GetEncodingSafe(int codePage)
+        {
+            try {
+                return Encoding.GetEncoding(codePage);
+            } catch (ArgumentException) {
+                return Encoding.UTF8;
+            } catch (NotSupportedException) {
+                return Encoding.UTF8;
+            }
         }
 
         /// <summary>
@@ -468,6 +487,16 @@ namespace BSLib
             while (bytesPending > 0)
             {
                 int bytesRead = inStream.Read(buffer, 0, (int)Math.Min(bytesPending, buffer.Length));
+
+                // a truncated or corrupt entry must not lock this loop
+                // forever when the stream is exhausted
+                if (bytesRead <= 0) {
+                    if (zfe.Method == Compression.Deflate) {
+                        inStream.Dispose();
+                    }
+                    return false;
+                }
+
                 stream.Write(buffer, 0, bytesRead);
                 bytesPending -= (uint)bytesRead;
             }

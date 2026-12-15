@@ -16,6 +16,7 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+using System;
 using System.Collections.Generic;
 
 namespace BSLib
@@ -59,7 +60,13 @@ namespace BSLib
             if (fTable.Count == 0) {
                 return default;
             }
-    
+
+            // a table with no positive weights is a configuration
+            // error; report it instead of silently returning default
+            if (fTotal <= 0) {
+                throw new InvalidOperationException("Probability table has no positive weights");
+            }
+
             int index = RandomHelper.GetRandom(fTotal);
     
             foreach (Pair pair in fTable) {

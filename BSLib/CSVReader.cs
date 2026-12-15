@@ -199,7 +199,9 @@ namespace BSLib
                     || (!quoted && currentLine.Substring(i, 1) == sep)
                     // quoted strings end with a quote followed by a comma or end of line
                     || (quoted && i == len - 1 && currentLine.EndsWith("\""))
-                    || (quoted && currentLine.Substring(i, 2) == quoted_sep))
+                    // the two-char lookahead is guarded, so an unclosed
+                    // quote raises FormatException below instead of crashing here
+                    || (quoted && i + 2 <= len && currentLine.Substring(i, 2) == quoted_sep))
                     foundEnd = true;
                 else
                     i++;
@@ -207,7 +209,7 @@ namespace BSLib
             if (quoted)
             {
                 if (i > len || !currentLine.Substring(i, 1).StartsWith("\""))
-                    throw new FormatException("Invalid CSV format: " + currentLine.Substring(0, i));
+                    throw new FormatException("Invalid CSV format: " + currentLine.Substring(0, Math.Min(i, len)));
                 i++;
             }
 

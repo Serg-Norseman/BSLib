@@ -34,6 +34,11 @@ namespace BSLib
         // quality checked, reduced memory useage
         public static int LevenshteinDistance(string value1, string value2)
         {
+            // nulls are treated as empty strings
+            // (consistent with DamerauLevenshteinDistance)
+            if (value1 == null) value1 = "";
+            if (value2 == null) value2 = "";
+
             // Return trivial case - where they are equal
             if (value1.Equals(value2)) return 0;
 

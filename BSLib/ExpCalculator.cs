@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 namespace BSLib
 {
-    public class CalculateException : Exception
+    public class CalculateException : BaseException
     {
         public CalculateException(string message) : base(message) {}
     }
@@ -396,7 +396,8 @@ namespace BSLib
                     {
                         string st = fIdent;
                         if (!fCaseSensitive) {
-                            st = st.ToLower();
+                            // invariant lowercasing (culture-independent)
+                            st = st.ToLowerInvariant();
                         }
 
                         lex();
@@ -695,7 +696,8 @@ namespace BSLib
             for (int i = 0; i < num; i++)
             {
                 NamedVar nv = fVars[i];
-                if (string.Compare(nv.Name, name, false) == 0) {
+                // honor the CaseSensitive flag like GetVar does
+                if (string.Compare(nv.Name, name, !fCaseSensitive) == 0) {
                     nVar = nv;
                 }
             }

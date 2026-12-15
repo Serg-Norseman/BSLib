@@ -152,9 +152,9 @@ namespace BSLib
             fList[index2] = item;
         }
 
-        public object Extract(T item)
+        public T Extract(T item)
         {
-            object result = null;
+            T result = default;
             int i = IndexOf(item);
             if (i >= 0) {
                 result = item;

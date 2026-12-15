@@ -260,12 +260,16 @@ namespace BSLib.IniFiles
             if (section == null)
                 return;
             IniFileSectionStart sect = section.sectionStart;
+            // the section object is unregistered, and the element loop
+            // does not skip every second element after RemoveAt
             elements.Remove(sect);
             for (int i = elements.IndexOf(sect) + 1; i < elements.Count; i++) {
                 if (elements[i] is IniFileSectionStart)
                     break;
                 elements.RemoveAt(i);
+                i--;
             }
+            sections.Remove(section);
         }
 
         /// <summary>Formats whole INI file.</summary>

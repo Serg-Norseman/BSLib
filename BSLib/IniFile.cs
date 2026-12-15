@@ -17,6 +17,7 @@
  */
 
 using System;
+using System.Globalization;
 using BSLib.IniFiles;
 
 namespace BSLib
@@ -88,26 +89,47 @@ namespace BSLib
         public DateTime ReadDateTime(string section, string name, DateTime defaultValue)
         {
             string dateStr = ReadString(section, name, "");
-            DateTime result = (string.IsNullOrEmpty(dateStr)) ? defaultValue : DateTime.Parse(dateStr);
+            if (string.IsNullOrEmpty(dateStr)) {
+                return defaultValue;
+            }
+            // invariant parse first (portable settings), then the
+            // current culture (settings written by older locale-dependent builds)
+            DateTime result;
+            if (!DateTime.TryParse(dateStr, CultureInfo.InvariantCulture, DateTimeStyles.None, out result) &&
+                !DateTime.TryParse(dateStr, CultureInfo.CurrentCulture, DateTimeStyles.None, out result)) {
+                result = defaultValue;
+            }
             return result;
         }
 
         public void WriteDateTime(string section, string name, DateTime value)
         {
-            WriteString(section, name, value.ToString());
+            // invariant writing (locale-portable)
+            WriteString(section, name, value.ToString(CultureInfo.InvariantCulture));
         }
 
         public double ReadFloat(string section, string name, double defaultValue)
         {
             string floatStr = ReadString(section, name, "");
 
-            double result = (string.IsNullOrEmpty(floatStr)) ? defaultValue : double.Parse(floatStr);
+            if (string.IsNullOrEmpty(floatStr)) {
+                return defaultValue;
+            }
+
+            // invariant parse first (portable settings), then the
+            // current culture (settings written by older locale-dependent builds)
+            double result;
+            if (!double.TryParse(floatStr, NumberStyles.Float, CultureInfo.InvariantCulture, out result) &&
+                !double.TryParse(floatStr, NumberStyles.Float, CultureInfo.CurrentCulture, out result)) {
+                result = defaultValue;
+            }
             return result;
         }
 
         public void WriteFloat(string section, string name, double value)
         {
-            WriteString(section, name, value.ToString());
+            // invariant writing (locale-portable)
+            WriteString(section, name, value.ToString(CultureInfo.InvariantCulture));
         }
 
         public string ReadString(string section, string ident, string defaultValue)

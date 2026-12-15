@@ -195,12 +195,20 @@ namespace BSLib.DataViz.ArborGVT
             fRepulsion = repulsion;
             fStiffness = stiffness;
             fFriction = friction;
+
+            // default model bounds let AddNode work before SetViewSize
+            fGraphBounds = new PSBounds(new ArborPoint(-1.0f, -1.0f), new ArborPoint(1.0f, 1.0f));
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing) {
                 Stop();
+
+                // do not leave a dead system subscribed to the graph
+                if (fGraph != null) {
+                    fGraph.OnChange -= OnGraphChange;
+                }
             }
             base.Dispose(disposing);
         }
@@ -214,14 +222,19 @@ namespace BSLib.DataViz.ArborGVT
             fEdges.Clear();
             fNodes.Clear();
 
+            // existing extensions are reused instead of being duplicated,
+            // so repeated graph updates keep node positions intact and keep the
+            // edges bound to the live nodes
             var vertices = fGraph.Vertices;
             for (int i = 0, verticesCount = vertices.Count; i < verticesCount; i++) {
                 Vertex vertex = vertices[i];
 
-                ArborNode node = CreateNode(vertex.Sign);
-                node.Pt = NewRandomPoint();
-
-                vertex.Extensions.Add(node);
+                ArborNode node = vertex.Extensions.Find<ArborNode>();
+                if (node == null) {
+                    node = CreateNode(vertex.Sign);
+                    node.Pt = NewRandomPoint();
+                    vertex.Extensions.Add(node);
+                }
                 fNodes.Add(node);
             }
 
@@ -232,8 +245,17 @@ namespace BSLib.DataViz.ArborGVT
                 ArborNode anSrc = edge.Source.Extensions.Find<ArborNode>();
                 ArborNode anTgt = edge.Target.Extensions.Find<ArborNode>();
 
-                ArborEdge arbEdge = CreateEdge(anSrc, anTgt, 1.0f, fStiffness);
-                edge.Extensions.Add(arbEdge);
+                ArborEdge arbEdge = edge.Extensions.Find<ArborEdge>();
+                if (arbEdge != null && (arbEdge.Source != anSrc || arbEdge.Target != anTgt)) {
+                    edge.Extensions.Remove(arbEdge);
+                    arbEdge = null;
+                }
+
+                if (arbEdge == null) {
+                    arbEdge = CreateEdge(anSrc, anTgt, 1.0f, fStiffness);
+                    edge.Extensions.Add(arbEdge);
+                }
+
                 fEdges.Add(arbEdge);
             }
         }

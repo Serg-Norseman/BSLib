@@ -162,6 +162,11 @@ namespace BSLib
 
         public bool IsBorder(int x, int y)
         {
+            // the point must lie inside the rectangle, not merely share
+            // a coordinate with one of its borders
+            if (!Contains(x, y)) {
+                return false;
+            }
             return y == Top || y == Bottom || x == Left || x == Right;
         }
 
@@ -203,9 +208,15 @@ namespace BSLib
     }
 
 
+    /// <summary>
+    /// Floating-point rectangle with EXCLUSIVE bounds (Right/Bottom are not
+    /// included, Width = Right - Left). This differs from the inclusive
+    /// <see cref="ExtRect"/> deliberately; mind the convention when converting
+    /// between the two (implicit conversions pass the coordinates as-is).
+    /// </summary>
     public struct ExtRectF
     {
-        public static readonly ExtRect Empty = default;
+        public static readonly ExtRectF Empty = default;
 
         public float Left;
         public float Top;

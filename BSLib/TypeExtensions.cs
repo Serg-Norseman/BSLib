@@ -55,13 +55,15 @@ namespace BSLib
             return (source == null || source.Length == 0);
         }
 
+        // a shared engine instead of a fresh time-seeded Random on
+        // every call (on .NET Framework two calls in one tick produced
+        // identical sequences); seeding goes through RandomHelper
         public static void Shuffle<T>(this T[] array)
         {
-            var rng = new Random();
-
             int n = array.Length;
             while (n > 1) {
-                int k = rng.Next(n--);
+                int k = RandomHelper.GetRandom(n);
+                n--;
                 T temp = array[n];
                 array[n] = array[k];
                 array[k] = temp;
@@ -70,7 +72,7 @@ namespace BSLib
 
         public static void RemoveDuplicates<T>(this List<T> list, IComparer<T> comparer)
         {
-            list.Sort();
+            list.Sort(comparer);
             int numUnique = 0;
             for (int i = 0; i < list.Count; i++)
                 if ((i == 0) || (comparer.Compare(list[numUnique - 1], list[i]) != 0))

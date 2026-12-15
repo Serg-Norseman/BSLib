@@ -156,6 +156,13 @@ namespace BSLib
             fSavePos = fPos;
         }
 
+        // only ASCII digits are recognized as number characters;
+        // Unicode digits (fullwidth etc.) are not silently misparsed.
+        private static bool IsAsciiDigit(char ch)
+        {
+            return (ch >= '0') && (ch <= '9');
+        }
+
         private char LookAhead(int count)
         {
             int newPos = fPos + count;
@@ -215,20 +222,36 @@ namespace BSLib
             bool hadDot = false;
             bool hadHex = false;
             bool hadBin = false;
+            bool hadExp = false;
+            bool hadExpSign = false;
 
             Consume(); // read first digit
             while (true)
             {
                 char ch = LookAhead(0);
 
-                if (char.IsDigit(ch)) {
+                if (IsAsciiDigit(ch)) {
                     Consume();
                 } else if (((ch >= 'A' && ch <= 'F') || (ch >= 'a' && ch <= 'f')) && fRecognizeHex && hadHex) {
                     Consume();
                 } else if (ch == '.' && fRecognizeDecimals && !hadDot) {
                     hadDot = true;
                     Consume();
-                } else if ((ch == 'e' || ch == 'E' || ch == '+' || ch == '-') && fRecognizeDecimals && hadDot) {
+                } else if ((ch == 'e' || ch == 'E') && fRecognizeDecimals && !hadHex && !hadBin && !hadExp) {
+                    // the exponent marker is consumed only when it is
+                    // followed by (a signed) digit; "2.5+1" and "2.5-1" stay intact
+                    char next = LookAhead(1);
+                    if (IsAsciiDigit(next)) {
+                        hadExp = true;
+                        Consume();
+                    } else if ((next == '+' || next == '-') && IsAsciiDigit(LookAhead(2))) {
+                        hadExp = true;
+                        Consume(); // the sign itself is consumed on the next iteration
+                    } else {
+                        break;
+                    }
+                } else if ((ch == '+' || ch == '-') && fRecognizeDecimals && hadExp && !hadExpSign && IsAsciiDigit(LookAhead(1))) {
+                    hadExpSign = true;
                     Consume();
                 } else if (ch == 'x' && fRecognizeHex && !hadHex) {
                     hadHex = true;
@@ -247,7 +270,7 @@ namespace BSLib
 
             switch (kind) {
                 case TokenKind.Number:
-                    if (hadDot) {
+                    if (hadDot || hadExp) {
                         val = Convert.ToDouble(tokVal, NumberFormat);
                     } else {
                         val = ConvertIntNumber(fSavePos, fPos, 10);
@@ -281,7 +304,7 @@ namespace BSLib
                 char ch = LookAhead(0);
                 if (char.IsLetter(ch) || ch == '_') {
                     Consume();
-                } else if (char.IsDigit(ch) && fRecognizeIdents) {
+                } else if (IsAsciiDigit(ch) && fRecognizeIdents) {
                     kind = TokenKind.Ident;
                     Consume();
                 } else
@@ -372,7 +395,11 @@ namespace BSLib
                         throw new OverflowException();
                     }
 
-                    fvalue = (fvalue * numBase + c);
+                    // overflow of the accumulator is reported instead of
+                    // silently wrapping around
+                    checked {
+                        fvalue = (fvalue * numBase + c);
+                    }
                     first++;
                 }
             //} catch (OverflowException) {
@@ -430,7 +457,7 @@ namespace BSLib
                 if (char.IsLetter(ch) || ch == '_')
                     return ReadWord();
 
-                if (char.IsDigit(ch))
+                if (IsAsciiDigit(ch))
                     return ReadNumber();
 
                 if (ch == ' ' || ch == '\t') {
@@ -442,7 +469,10 @@ namespace BSLib
                 switch (ch)
                 {
                     case EOF:
-                        return CreateToken(TokenKind.EOF);
+                        // the EOF token must not carry the stale text
+                        // of the previous token
+                        StartRead();
+                        return CreateToken(TokenKind.EOF, string.Empty, null);
 
                     case '\r':
                         StartRead();

@@ -70,7 +70,9 @@ namespace BSLib
 
         public static uint HashDEK(byte[] data, int index, int length)
         {
-            uint hash = (uint)data.Length;
+            // seed with the given length, not the array length,
+            // so a slice hashes the same as the standalone content
+            uint hash = (uint)length;
 
             for (int i = index; length > 0; i++, length--)
                 hash = ((hash << 5) ^ (hash >> 27)) ^ data[i];

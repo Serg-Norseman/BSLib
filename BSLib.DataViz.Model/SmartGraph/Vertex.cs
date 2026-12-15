@@ -25,7 +25,8 @@ namespace BSLib.DataViz.SmartGraph
 {
     public class Vertex : GraphObject, IComparable
     {
-        public string Sign { get; set; }
+        private string fSign;
+
         public object Value { get; set; }
         public List<Edge> EdgesOut { get; private set; }
 
@@ -35,11 +36,31 @@ namespace BSLib.DataViz.SmartGraph
         internal bool Visited { get; set; }
         internal Edge EdgeIn { get; set; }
 
+        // the owning graph syncs the sign dictionary on rename
+        internal Graph OwnerGraph { get; set; }
+
         #endregion
 
         public Vertex()
         {
             EdgesOut = new List<Edge>();
+        }
+
+        /// <summary>
+        /// Vertex signature. Renaming an attached vertex keeps the graph's
+        /// sign dictionary consistent.
+        /// </summary>
+        public string Sign
+        {
+            get { return fSign; }
+            set {
+                if (fSign == value) {
+                    return;
+                }
+                string oldSign = fSign;
+                fSign = value;
+                OwnerGraph?.UpdateSignKey(this, oldSign);
+            }
         }
 
         public int CompareTo(object obj)

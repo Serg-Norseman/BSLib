@@ -57,5 +57,15 @@ namespace BSLib
             bool copy = value;
             return *(byte*)(&copy);
         }
+
+        public static byte GetShortLo(ushort val)
+        {
+            return (byte)(val & 0xff);
+        }
+
+        public static byte GetShortHi(ushort val)
+        {
+            return (byte)((val >> 8) & 0xff);
+        }
     }
 }

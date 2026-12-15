@@ -16,15 +16,10 @@ namespace BSLib.DataViz.SmartGraph
     {
         GTestObj _context;
 
-        [TestFixtureSetUp]
+        [SetUp]
         public void SetUp()
         {
             _context = new GTestObj();
-        }
-
-        [TestFixtureTearDown]
-        public void TearDown()
-        {
         }
 
         [Test]

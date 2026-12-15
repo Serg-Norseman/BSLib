@@ -71,15 +71,5 @@ namespace BSLib
         {
             return (-Convert.ToInt32(flag) & v1) | ((Convert.ToInt32(flag) - 1) & v2);
         }
-
-        public static byte GetShortLo(ushort val)
-        {
-            return (byte)(val & 0xff);
-        }
-
-        public static byte GetShortHi(ushort val)
-        {
-            return (byte)((val >> 8) & 0xff);
-        }
     }
 }

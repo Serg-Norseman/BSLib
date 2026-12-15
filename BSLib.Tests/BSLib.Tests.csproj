@@ -37,6 +37,7 @@
     <Compile Include="ArborGVT\ArborNodeTests.cs" />
     <Compile Include="ArborGVT\ArborPointTests.cs" />
     <Compile Include="ArborGVT\ArborSystemTests.cs" />
+    <Compile Include="ArborGVT\ArborSystemMoreTests.cs" />
     <Compile Include="ArborGVT\BarnesHutTreeTests.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="BitHelperTests.cs" />
@@ -70,6 +71,37 @@
     <Compile Include="TypeHandlerTests.cs" />
     <Compile Include="WeightedMeanTests.cs" />
     <Compile Include="ZipStorerTests.cs" />
+    <Compile Include="ArrayHelperMoreTests.cs" />
+    <Compile Include="BitHelperMoreTests.cs" />
+    <Compile Include="CRC32Tests.cs" />
+    <Compile Include="ConvertHelperMoreTests.cs" />
+    <Compile Include="CSVReaderMoreTests.cs" />
+    <Compile Include="DateHelperMoreTests.cs" />
+    <Compile Include="EnumHelperTests.cs" />
+    <Compile Include="EnumSetMoreTests.cs" />
+    <Compile Include="ExpCalculatorMoreTests.cs" />
+    <Compile Include="ExtRectMoreTests.cs" />
+    <Compile Include="GfxHelperMoreTests.cs" />
+    <Compile Include="GraphMoreTests.cs" />
+    <Compile Include="Hash32Tests.cs" />
+    <Compile Include="IndistinctMatchingMoreTests.cs" />
+    <Compile Include="IniFileMoreTests.cs" />
+    <Compile Include="ListTimSortTests.cs" />
+    <Compile Include="MathHelperMoreTests.cs" />
+    <Compile Include="NavigationStackTests.cs" />
+    <Compile Include="PriorityQueueMoreTests.cs" />
+    <Compile Include="RandomHelperMoreTests.cs" />
+    <Compile Include="SDCompressionMoreTests.cs" />
+    <Compile Include="SortHelperMoreTests.cs" />
+    <Compile Include="SpectrumTests.cs" />
+    <Compile Include="StringHelperMoreTests.cs" />
+    <Compile Include="StringListMoreTests.cs" />
+    <Compile Include="StringTokenizerMoreTests.cs" />
+    <Compile Include="StringTreeTests.cs" />
+    <Compile Include="TreemapModelTests.cs" />
+    <Compile Include="TypeExtensionsMoreTests.cs" />
+    <Compile Include="VisitorTests.cs" />
+    <Compile Include="ZipStorerMoreTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BSLib.DataViz.Model\BSLib.DataViz.Model.csproj">

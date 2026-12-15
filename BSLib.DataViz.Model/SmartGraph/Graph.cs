@@ -24,7 +24,7 @@ using System.Collections.Generic;
 namespace BSLib.DataViz.SmartGraph
 {
     [Serializable]
-    public class GraphException : Exception
+    public class GraphException : BaseException
     {
         public GraphException()
         {
@@ -143,12 +143,22 @@ namespace BSLib.DataViz.SmartGraph
                 Vertex vertex = fVerticesList[i];
                 vertex.EdgeIn = null;
                 vertex.EdgesOut.Clear();
+                vertex.OwnerGraph = null;
             }
 
             fEdgesList.Clear();
             fVerticesList.Clear();
             fVerticesDictionary.Clear();
             Notify(null, GraphNotification.Cleared);
+        }
+
+        // keeps the sign dictionary in sync when a vertex is renamed
+        internal void UpdateSignKey(Vertex vertex, string oldSign)
+        {
+            if (oldSign != null && fVerticesDictionary.TryGetValue(oldSign, out Vertex registered) && ReferenceEquals(registered, vertex)) {
+                fVerticesDictionary.Remove(oldSign);
+            }
+            fVerticesDictionary[vertex.Sign] = vertex;
         }
 
         private void Notify(object instance, GraphNotification action)
@@ -168,6 +178,7 @@ namespace BSLib.DataViz.SmartGraph
 
                 fVerticesList.Add(result);
                 fVerticesDictionary.Add(sign, result);
+                result.OwnerGraph = this;
                 Notify(result, GraphNotification.Added);
             }
 
@@ -228,6 +239,14 @@ namespace BSLib.DataViz.SmartGraph
             }
 
             fVerticesList.Remove(vertex);
+
+            // the vertex must also leave the sign dictionary,
+            // otherwise FindVertex/AddVertex keep returning the stale object
+            if (vertex.Sign != null && fVerticesDictionary.TryGetValue(vertex.Sign, out Vertex registered) && ReferenceEquals(registered, vertex)) {
+                fVerticesDictionary.Remove(vertex.Sign);
+            }
+            vertex.OwnerGraph = null;
+
             Notify(vertex, GraphNotification.Deleted);
         }
 

@@ -46,21 +46,33 @@ namespace BSLib
             }
         }
 
+        // the bit index is taken via ToUInt64 (so enums with underlying
+        // values above 255 no longer throw OverflowException from ToByte) and
+        // validated explicitly: an EnumSet covers 64 flags, values 0..63.
+        private static int GetBitIndex(T elem)
+        {
+            ulong value = ((IConvertible)elem).ToUInt64(null);
+            if (value >= 64uL) {
+                throw new ArgumentOutOfRangeException("elem", "EnumSet supports enum values 0..63 only");
+            }
+            return (int)value;
+        }
+
         public void Include(T elem)
         {
-            byte idx = ((IConvertible)elem).ToByte(null);
+            int idx = GetBitIndex(elem);
             fData = (fData | (1uL << idx));
         }
 
         public void Exclude(T elem)
         {
-            byte idx = ((IConvertible)elem).ToByte(null);
+            int idx = GetBitIndex(elem);
             fData = (fData & (~(1uL << idx)));
         }
 
         public bool Contains(T elem)
         {
-            byte idx = ((IConvertible)elem).ToByte(null);
+            int idx = GetBitIndex(elem);
             return (fData & (1uL << idx)) > 0uL;
         }
 

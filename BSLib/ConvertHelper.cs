@@ -126,7 +126,9 @@ namespace BSLib
         public static int ParseInt(string str, int defaultValue)
         {
             int res;
-            if (!int.TryParse(str, out res))
+            // invariant parsing (a custom culture NegativeSign or
+            // digit symbols no longer change the result)
+            if (!int.TryParse(str, NumberStyles.Integer, CultureInfo.InvariantCulture, out res))
                 res = defaultValue;
             return res;
         }
@@ -134,7 +136,8 @@ namespace BSLib
         public static long ParseLong(string str, int defaultValue)
         {
             long res;
-            if (!long.TryParse(str, out res))
+            // invariant parsing, see ParseInt
+            if (!long.TryParse(str, NumberStyles.Integer, CultureInfo.InvariantCulture, out res))
                 res = defaultValue;
             return res;
         }

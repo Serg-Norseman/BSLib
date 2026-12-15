@@ -26,8 +26,12 @@ namespace BSLib
     /// </summary>
     public static class RandomHelper
     {
+        /// <summary>
+        /// Seed for the random engine: 0 means an arbitrary (time-based) seed,
+        /// any other value makes the produced sequence reproducible after
+        /// a <see cref="Randomize"/> call.
+        /// </summary>
         public static int RandSeed;
-        private static int LastRandSeed;
         private static Random RandomEngine;
 
         static RandomHelper()
@@ -37,16 +41,11 @@ namespace BSLib
 
         public static void Randomize()
         {
-            RandSeed = 0;
-            LastRandSeed = -1;
-
-            if (LastRandSeed != RandSeed) {
-                if (RandSeed == 0) {
-                    RandomEngine = new Random();
-                } else {
-                    RandomEngine = new Random(RandSeed);
-                }
-                LastRandSeed = RandSeed;
+            // read the seed before using it
+            if (RandSeed == 0) {
+                RandomEngine = new Random();
+            } else {
+                RandomEngine = new Random(RandSeed);
             }
         }
 

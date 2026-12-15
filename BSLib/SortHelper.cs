@@ -90,7 +90,8 @@ namespace BSLib
             int i = left, j = mid + 1, k = left;
 
             while (i <= mid && j <= right) {
-                if (comparer(list[i], list[j]) < 0) {
+                // take the left element on ties to keep the sort stable
+                if (comparer(list[i], list[j]) <= 0) {
                     tmp[k++] = list[i++];
                 } else {
                     tmp[k++] = list[j++];

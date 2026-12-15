@@ -98,7 +98,10 @@ namespace BSLib.Data
                 fLastRetainDate = timestamp;
                 result = true;
             } else {
-                if ((fPrevPoint.Timestamp != fCorridorStartPoint.Timestamp) && (fPrevPoint.Value != fCorridorStartPoint.Value)) {
+                // the previous point coincides with the corridor start
+                // only when BOTH its timestamp and value match; sharing just one
+                // of them must not skip the slope update
+                if ((fPrevPoint.Timestamp != fCorridorStartPoint.Timestamp) || (fPrevPoint.Value != fCorridorStartPoint.Value)) {
                     // calculate the slope of the corridor doors
                     switch (CalculateCurrentSlopes()) {
                         case SlopesRelation.srNone: // the received point enters the corridor

@@ -38,8 +38,9 @@ namespace BSLib
                 return null;
             }
 
-            StringBuilder str = new StringBuilder(val.ToLower());
-            str[0] = char.ToUpper(str[0]);
+            // invariant casing (culture-independent)
+            StringBuilder str = new StringBuilder(val.ToLowerInvariant());
+            str[0] = char.ToUpperInvariant(str[0]);
             return str.ToString();
         }
 
@@ -61,6 +62,11 @@ namespace BSLib
 
         public static List<string> WordWrap(string text, int maxLineLength)
         {
+            // a zero or negative line length would lock this loop forever
+            if (maxLineLength <= 0) {
+                throw new ArgumentOutOfRangeException("maxLineLength", "Must be greater than zero");
+            }
+
             var list = new List<string>();
 
             int currentIndex;

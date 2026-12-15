@@ -113,6 +113,9 @@ namespace BSLib
         {
             if (imgWidth == 0.0f || imgHeight == 0.0f) return 1.0f;
 
+            // an empty target viewport scales to zero explicitly
+            if (requireWidth <= 0.0f || requireHeight <= 0.0f) return 0.0f;
+
             float aspectRatio;
 
             if (imgWidth > imgHeight) {
@@ -156,24 +159,47 @@ namespace BSLib
             return new ExtPoint(dx, dy);
         }
 
-        public static ExtPointF IntersectLine2Line(ExtPointF p1, ExtPointF p2, ExtPointF p3, ExtPointF p4)
+        /// <summary>
+        /// intersection of two segments. Unlike <see cref="IntersectLine2Line"/>,
+        /// an intersection at the coordinate origin is not confused with the
+        /// "no intersection" sentinel.
+        /// </summary>
+        public static bool TryIntersectLine2Line(ExtPointF p1, ExtPointF p2, ExtPointF p3, ExtPointF p4, out ExtPointF result)
         {
+            result = ExtPointF.Empty;
+
             float denom = ((p4.Y - p3.Y) * (p2.X - p1.X) - (p4.X - p3.X) * (p2.Y - p1.Y));
             if (denom == 0) {
-                return ExtPointF.Empty; // lines are parallel
+                return false; // lines are parallel
             }
             float ua = ((p4.X - p3.X) * (p1.Y - p3.Y) - (p4.Y - p3.Y) * (p1.X - p3.X)) / denom;
             float ub = ((p2.X - p1.X) * (p1.Y - p3.Y) - (p2.Y - p1.Y) * (p1.X - p3.X)) / denom;
 
             if (ua < 0 || ua > 1 || ub < 0 || ub > 1) {
-                return ExtPointF.Empty;
+                return false;
             }
 
-            return new ExtPointF(p1.X + ua * (p2.X - p1.X), p1.Y + ua * (p2.Y - p1.Y));
+            result = new ExtPointF(p1.X + ua * (p2.X - p1.X), p1.Y + ua * (p2.Y - p1.Y));
+            return true;
         }
 
-        public static ExtPointF IntersectLine2Rect(ExtPointF p1, ExtPointF p2, ExtRect rt)
+        public static ExtPointF IntersectLine2Line(ExtPointF p1, ExtPointF p2, ExtPointF p3, ExtPointF p4)
         {
+            ExtPointF pt;
+            if (TryIntersectLine2Line(p1, p2, p3, p4, out pt)) {
+                return pt;
+            }
+            return ExtPointF.Empty; // lines are parallel or do not cross
+        }
+
+        /// <summary>
+        /// intersection of a segment with a rectangle border,
+        /// see <see cref="TryIntersectLine2Line"/>.
+        /// </summary>
+        public static bool TryIntersectLine2Rect(ExtPointF p1, ExtPointF p2, ExtRect rt, out ExtPointF result)
+        {
+            result = ExtPointF.Empty;
+
             float bx1 = rt.Left;
             float by1 = rt.Top;
             float bx2 = rt.Right;
@@ -184,28 +210,20 @@ namespace BSLib
             ExtPointF bl = new ExtPointF(bx1, by2);
             ExtPointF br = new ExtPointF(bx2, by2);
 
+            if (TryIntersectLine2Line(p1, p2, tl, tr, out result)) return true;
+            if (TryIntersectLine2Line(p1, p2, tr, br, out result)) return true;
+            if (TryIntersectLine2Line(p1, p2, br, bl, out result)) return true;
+            if (TryIntersectLine2Line(p1, p2, bl, tl, out result)) return true;
+
+            return false;
+        }
+
+        public static ExtPointF IntersectLine2Rect(ExtPointF p1, ExtPointF p2, ExtRect rt)
+        {
             ExtPointF pt;
-
-            pt = IntersectLine2Line(p1, p2, tl, tr);
-            if (!pt.IsEmpty) {
+            if (TryIntersectLine2Rect(p1, p2, rt, out pt)) {
                 return pt;
             }
-
-            pt = IntersectLine2Line(p1, p2, tr, br);
-            if (!pt.IsEmpty) {
-                return pt;
-            }
-
-            pt = IntersectLine2Line(p1, p2, br, bl);
-            if (!pt.IsEmpty) {
-                return pt;
-            }
-
-            pt = IntersectLine2Line(p1, p2, bl, tl);
-            if (!pt.IsEmpty) {
-                return pt;
-            }
-
             return ExtPointF.Empty;
         }
 

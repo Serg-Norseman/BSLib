@@ -34,9 +34,12 @@ namespace BSLib
             if (arr2 == null)
                 throw new ArgumentNullException("arr2");
 
+            // element-wise copying (Buffer.BlockCopy expects byte
+            // offsets, not element counts, and produced garbage for any T
+            // larger than a byte)
             var result = new T[arr1.Length + arr2.Length];
-            Buffer.BlockCopy(arr1, 0, result, 0, arr1.Length);
-            Buffer.BlockCopy(arr2, 0, result, arr1.Length, arr2.Length);
+            arr1.CopyTo(result, 0);
+            arr2.CopyTo(result, arr1.Length);
             return result;
         }
 
@@ -54,8 +57,9 @@ namespace BSLib
             if (start + length > arr.Length)
                 throw new Exception("start + length must be lower or equal arr.Length");
 
+            // element-wise copying, see ConcatArrays
             var result = new T[length];
-            Buffer.BlockCopy(arr, start, result, 0, length);
+            Array.Copy(arr, start, result, 0, length);
             return result;
         }
 
@@ -66,8 +70,9 @@ namespace BSLib
 
         public static int IndexOf<T>(T[] array, T value)
         {
+            // null elements and a null value are handled
             for (int i = 0; i < array.Length; i++) {
-                if (array[i].Equals(value)) {
+                if ((array[i] != null && array[i].Equals(value)) || (value == null && array[i] == null)) {
                     return i;
                 }
             }

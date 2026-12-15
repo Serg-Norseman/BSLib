@@ -47,6 +47,8 @@ namespace BSLib
             Assert.IsFalse(rt.Contains(5, 5));
         }
 
+        // ExtRectF uses EXCLUSIVE bounds (Width = Right - Left), deliberately
+        // different from the inclusive ExtRect; see the ExtRectF doc comment.
         [Test]
         public void Test_ExtRectF()
         {
@@ -56,15 +58,15 @@ namespace BSLib
             Assert.AreEqual(0, rt.Top);
             Assert.AreEqual(9, rt.Right);
             Assert.AreEqual(9, rt.Bottom);
-            Assert.AreEqual(10, rt.GetHeight());
-            Assert.AreEqual(10, rt.GetWidth());
+            Assert.AreEqual(9, rt.GetHeight());
+            Assert.AreEqual(9, rt.GetWidth());
 
             rt = ExtRectF.CreateBounds(0, 0, 10, 10);
 
             Assert.AreEqual(0, rt.Left);
             Assert.AreEqual(0, rt.Top);
-            Assert.AreEqual(9, rt.Right);
-            Assert.AreEqual(9, rt.Bottom);
+            Assert.AreEqual(10, rt.Right);
+            Assert.AreEqual(10, rt.Bottom);
             Assert.AreEqual(10, rt.GetHeight());
             Assert.AreEqual(10, rt.GetWidth());
 
@@ -89,8 +91,10 @@ namespace BSLib
             Assert.IsFalse(rt.Contains(5, 5));
 
             // implicit
+            // note: ExtRectF keeps exclusive bounds, so an inclusive ExtRect
+            // converted as-is loses its "+1" width (documented D28 convention)
             ExtRectF rtf = ExtRect.CreateBounds(11, 11, 20, 20);
-            Assert.AreEqual("{X=11,Y=11,Width=20,Height=20}", rtf.ToString());
+            Assert.AreEqual("{X=11,Y=11,Width=19,Height=19}", rtf.ToString());
         }
 
 

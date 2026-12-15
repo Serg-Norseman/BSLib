@@ -22,7 +22,7 @@ using System.Text;
 
 namespace BSLib
 {
-    public class StringListException : Exception
+    public class StringListException : BaseException
     {
         public StringListException(string message) : base(message)
         {
@@ -118,14 +118,14 @@ namespace BSLib
 
         public event NotifyEventHandler OnChange
         {
-            add { fOnChange = value; }
-            remove { if (fOnChange == value) fOnChange = null; }
+            add { fOnChange += value; }
+            remove { fOnChange -= value; }
         }
 
         public event NotifyEventHandler OnChanging
         {
-            add { fOnChanging = value; }
-            remove { if (fOnChanging == value) fOnChanging = null; }
+            add { fOnChanging += value; }
+            remove { fOnChanging -= value; }
         }
 
         public bool Sorted
@@ -235,7 +235,9 @@ namespace BSLib
                 pos = value.IndexOf(LINE_BREAK, start);
             }
 
-            if (start <= value.Length) {
+            // an empty trailing segment (e.g. after a line break at the
+            // end, or an empty source string) adds no line (Delphi semantics)
+            if (start < value.Length) {
                 string s = value.Substring(start, (value.Length - start));
                 AddObject(s, null);
             }
@@ -422,6 +424,10 @@ namespace BSLib
 
         public void EndUpdate()
         {
+            // a stray EndUpdate without a matching BeginUpdate is ignored
+            if (fUpdateCount == 0) {
+                return;
+            }
             fUpdateCount--;
             if (fUpdateCount == 0) {
                 SetUpdateState(false);
