@@ -31,7 +31,8 @@ namespace BSLib
             return min;
         }
 
-        // quality checked, reduced memory useage
+        // quality checked, reduced memory useage: a single row runs over the
+        // shorter string, so the memory is O(min(m, n)) instead of two full rows
         public static int LevenshteinDistance(string value1, string value2)
         {
             // nulls are treated as empty strings
@@ -51,6 +52,7 @@ namespace BSLib
                 return value1.Length;
             }
 
+            // Ensure the rows run over the shorter string
             if (value1.Length > value2.Length) {
                 string temp = value2;
                 value2 = value1;
@@ -60,25 +62,27 @@ namespace BSLib
             // Return trivial case - where value1 is contained within value2
             if (value2.Contains(value1)) return value2.Length - value1.Length;
 
-            int m = value2.Length;
             int n = value1.Length;
+            int m = value2.Length;
 
-            int[,] dist = new int[2, m + 1];
-            for (int j = 1; j <= m; j++) dist[0, j] = j;
+            // Single-row dynamic programming: dist[j] holds the current row,
+            // prev keeps the diagonal value d[i-1][j-1].
+            var dist = new int[m + 1];
+            for (int j = 1; j <= m; j++) dist[j] = j;
 
-            int curRow = 0;
             for (int i = 1; i <= n; ++i) {
-                curRow = i & 1;
-                dist[curRow, 0] = i;
-                int prevRow = curRow ^ 1;
+                int prev = dist[0];
+                dist[0] = i;
 
                 for (int j = 1; j <= m; j++) {
+                    int current = dist[j];
                     int cost = (value2[j - 1] == value1[i - 1] ? 0 : 1);
-                    dist[curRow, j] = Minimum(dist[prevRow, j] + 1, dist[curRow, j - 1] + 1, dist[prevRow, j - 1] + cost);
+                    dist[j] = Minimum(dist[j - 1] + 1, dist[j] + 1, prev + cost);
+                    prev = current;
                 }
             }
 
-            return dist[curRow, m];
+            return dist[m];
         }
 
 
